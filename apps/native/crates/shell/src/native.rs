@@ -3423,8 +3423,14 @@ impl ToolbarDelegate {
         }
         if name == "export" {
             item.setTitle(&NSString::from_str(label));
-            item.setStyle(NSToolbarItemStyle::Prominent);
-            item.setBackgroundTintColor(Some(&native_color(t.colors.accent)));
+            // `style` and `backgroundTintColor` exist only on macOS 26+;
+            // calling them on older systems throws an unrecognized selector.
+            if item.respondsToSelector(sel!(setStyle:)) {
+                item.setStyle(NSToolbarItemStyle::Prominent);
+            }
+            if item.respondsToSelector(sel!(setBackgroundTintColor:)) {
+                item.setBackgroundTintColor(Some(&native_color(t.colors.accent)));
+            }
         }
         Some(item)
     }
